@@ -1,0 +1,81 @@
+/** `teamConsole` namespace dictionaries. */
+
+/** Dictionary namespace owned by this plugin. */
+export const NS = 'teamConsole'
+
+/** Simplified Chinese dictionary (the key-set source of truth). */
+export const zh = {
+  'member.title': '成员',
+  'member.phase.provisioning': '创建中',
+  'member.phase.active': '已就绪',
+  'member.phase.failed': '失败',
+  'member.context.fresh': '全新上下文',
+  'member.context.fork': '继承上下文',
+  'member.open': '打开',
+  'member.interrupt': '打断',
+  'task.title': '任务',
+  'task.status.pending': '待认领',
+  'task.status.in_progress': '进行中',
+  'task.status.completed': '已完成',
+  'task.status.deleted': '已删除',
+  'task.revision': '版本 {revision}',
+  'task.unowned': '无负责人',
+  'task.blockedBy': '阻塞于 {ids}',
+  'task.writeScopes': '写入范围 {scopes}',
+  'message.title': '团队消息',
+  'message.status.queued': '待投递',
+  'message.status.delivered': '已投递',
+  'message.delivery.quiet': '静默',
+  'message.delivery.wakeup': '唤醒',
+  'message.empty': '（无文本内容）',
+  'message.to': '发给 {target}',
+  'dock.title': '团队',
+  'dock.summary': '成员 {members} · 待认领 {pending} · 进行中 {in_progress} · 已完成 {completed} · 待投递 {undelivered}',
+  'dock.roster': '成员',
+  'dock.board': '任务看板',
+  'dock.mailbox': '待投递消息',
+  'dock.mailboxEmpty': '没有待投递消息',
+  'dock.member.running': '运行中',
+  'dock.member.idle': '空闲',
+  'dock.member.notResident': '未驻留',
+}
+
+/** English dictionary (same key set). */
+export const en: Record<TeamConsoleKey, string> = {
+  'member.title': 'Member',
+  'member.phase.provisioning': 'Provisioning',
+  'member.phase.active': 'Active',
+  'member.phase.failed': 'Failed',
+  'member.context.fresh': 'fresh context',
+  'member.context.fork': 'forked context',
+  'member.open': 'Open',
+  'member.interrupt': 'Interrupt',
+  'task.title': 'Task',
+  'task.status.pending': 'Pending',
+  'task.status.in_progress': 'In progress',
+  'task.status.completed': 'Completed',
+  'task.status.deleted': 'Deleted',
+  'task.revision': 'revision {revision}',
+  'task.unowned': 'unowned',
+  'task.blockedBy': 'blocked by {ids}',
+  'task.writeScopes': 'write scopes {scopes}',
+  'message.title': 'Team message',
+  'message.status.queued': 'Queued',
+  'message.status.delivered': 'Delivered',
+  'message.delivery.quiet': 'quiet',
+  'message.delivery.wakeup': 'wakeup',
+  'message.empty': '(no text content)',
+  'message.to': 'to {target}',
+  'dock.title': 'Team',
+  'dock.summary': 'members {members} · pending {pending} · in progress {in_progress} · completed {completed} · undelivered {undelivered}',
+  'dock.roster': 'Roster',
+  'dock.board': 'Task board',
+  'dock.mailbox': 'Pending mail',
+  'dock.mailboxEmpty': 'No pending messages',
+  'dock.member.running': 'Running',
+  'dock.member.idle': 'Idle',
+  'dock.member.notResident': 'Not resident',
+}
+
+/** Union of this namespace's dictionary keys. */
+export type TeamConsoleKey = keyof typeof zh

@@ -1,0 +1,28 @@
+# The experimental Agent Teams bundle patch: stacks the Team domain, its
+# model tools, the /team command, and the web console over dsh-base and
+# dsh-web-app. The `team-lead` agent preset becomes the default so the Lead
+# and every teammate joining its preset see exactly one definition of the
+# team tool names; the host-plane report channel stays disabled for the same
+# reason as the headless Team recipe — the Team mailbox owns peer delivery.
+
+- insert:
+    - id: agent-team
+      name: '@deepseek-ai/dsh-experimental-agent-team'
+
+    - id: tool-agent-team
+      name: '@deepseek-ai/dsh-experimental-tool-agent-team'
+
+    - id: command-team
+      name: '@deepseek-ai/dsh-experimental-command-team'
+
+    - id: client-ui-team
+      name: '@deepseek-ai/dsh-experimental-client-ui-team'
+
+- id: tool-subagent-report
+  name: '@deepseek-ai/dsh-tool-subagent-report'
+  disabled: true
+
+- id: agent-presets
+  name: '@deepseek-ai/dsh-agent-presets'
+  config:
+    default: team-lead

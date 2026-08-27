@@ -8,5 +8,8 @@
 |---|---|---|
 | `agent-team/` | 隐式 root Agent Teams roster、持久 peer mailbox、共享任务 DAG 与运行时协调 | `ctx.agentTeams` |
 | `tool-agent-team/` | 按 Agent 作用域提供的 Agent Teams 模型工具与协作指引 | — |
+| `client-ui-team/` | Team 事件的浏览器控制台：roster、任务看板、邮箱 Conversation Node 与一个聚合 dock | — |
+| `command-team/` | 面向人的 `/team` 命令，原地查看与控制团队 | — |
+| `bundle-team/` | 可安装补丁层，在 dsh-base/dsh-web-app 之上叠加 Team 各包 | — |
 
 [子树规则](AGENTS.md)规定依赖隔离、发布排除与 promotion。

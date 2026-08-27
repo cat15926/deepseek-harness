@@ -1,0 +1,3 @@
+name: 团队模式
+description: 标准模式的团队变体：禁用与 Agent Teams 工具同名的旧版子代理控制（send_message、interrupt_agent、list_agents），配合 web-team 组合（examples/web-team/cordis.yml）使用。
+order: 2
