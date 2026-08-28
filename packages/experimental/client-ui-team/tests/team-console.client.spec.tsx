@@ -507,6 +507,7 @@ describe('team panel derivation', () => {
 })
 
 describe('team dock', () => {
+  let spawnLine = ''
   const dockNodes = (): Map<string, { kind: string; data: unknown }> => new Map([
     ['k1', { kind: 'team-member', data: { memberSessionId: 'm-1' as SessionId, name: 'runner', description: '', provider: 'spawn', context: 'fresh', phase: 'active' } }],
     ['k2', { kind: 'team-member', data: { memberSessionId: 'm-2' as SessionId, name: 'sleeper', description: '', provider: 'spawn', context: 'fresh', phase: 'active' } }],
@@ -522,7 +523,14 @@ describe('team dock', () => {
     },
   })
 
-  function dockProps(nodes: Map<string, { kind: string; data: unknown }>): TeamDockProps {
+  const teamTemplates: readonly (readonly [string, unknown])[] = [
+    ['researcher', { name: 'Researcher', description: 'researches' }],
+  ]
+
+  function dockProps(
+    nodes: Map<string, { kind: string; data: unknown }>,
+    _spawn: (_templateId: string, _asName: string) => void = () => {},
+  ): TeamDockProps {
     const session = { chat: { nodes } }
     const sessions = listState()
     const useSessionStub = (selector: (snapshot: typeof session) => unknown): unknown =>
@@ -533,6 +541,10 @@ describe('team dock', () => {
       sessionId: LEAD_ID,
       useSession: useSessionStub as unknown as TeamDockProps['useSession'],
       useSessions: useSessionsStub as unknown as TeamDockProps['useSessions'],
+      openSession: () => {},
+      runCommand: (_sessionId: string, line: string) => { spawnLine = line },
+      subscribeTeams: (_listener: () => void) => () => {},
+      getTeams: () => teamTemplates as unknown as ReturnType<TeamDockProps['getTeams']>,
       t: makeTranslate(zh),
     } as unknown as TeamDockProps
   }
@@ -559,6 +571,16 @@ describe('team dock', () => {
     expect(screen.getByText('待投递消息')).toBeTruthy()
     expect(screen.getByText('queued mail')).toBeTruthy()
     view.unmount()
+  })
+
+  it('dispatches a template spawn from the dock through the command line', () => {
+    const nodes = dockNodes()
+    render(<TeamDock {...dockProps(nodes)} />)
+    fireEvent.click(screen.getByRole('button'))
+    fireEvent.click(screen.getByRole('button', { name: '添加队友' }))
+    fireEvent.click(screen.getByText('Researcher'))
+    fireEvent.click(screen.getByRole('button', { name: '拉起' }))
+    expect(spawnLine).toBe('/team spawn researcher')
   })
 
   it('shows the empty mailbox note when all mail is delivered', () => {
@@ -590,6 +612,7 @@ describe('plugin lifecycle', () => {
       children: {
         'conversation.chat.node': { kind: 'keyed', scope: 'session' },
         'conversation.input.dock': { kind: 'list', scope: 'session' },
+        'settings.section': { kind: 'list', scope: 'root' },
       },
     } as never, () => null)
     const sessions = new TestSessions()

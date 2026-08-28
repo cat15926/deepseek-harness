@@ -1,19 +1,31 @@
-/** Team console dock: aggregated roster, board, and mailbox above the composer. */
+/** Team console dock: aggregated roster, board, mailbox, and template spawn above the composer. */
 
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import {
   DisclosureRow, IconChevronRightOutline14, StateDot,
 } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
 import type { TeamConsoleKey } from './locales.ts'
+import type { TeamAgentTemplate } from '@deepseek-ai/dsh-experimental-team-agents'
+import { TeamSpawnModal } from './TeamSpawnModal.tsx'
 import { deriveTeamPanel } from './team-panel.ts'
+import type { TeamConsoleActions } from './actions.ts'
 import type { TeamMessageChatData, TeamTaskChatData } from './team-events.ts'
 import css from './TeamCards.module.css'
+
+/** Dock-scoped action face: console actions plus the template library read. */
+export interface TeamDockFace extends TeamConsoleActions {
+  /** Observe template-record changes for the spawn picker. */
+  readonly subscribeTeams: (listener: () => void) => () => void
+  /** Read the current template records as id/template pairs. */
+  readonly getTeams: () => readonly (readonly [string, TeamAgentTemplate])[]
+}
 
 /** Complete input-dock renderer props. */
 export type TeamDockProps =
   PropsRuntime<'conversation.input.dock'>
   & PropsLocale<'teamConsole'>
+  & TeamDockFace
 
 /** Live residency of one teammate row, joined from the session list. */
 type MemberActivity = 'running' | 'idle' | 'notResident'
@@ -36,9 +48,12 @@ function activityOf(running: boolean, resident: boolean): MemberActivity {
 }
 
 /** Render the collapsed summary plus the expandable team console. */
-export function TeamDock({ useSession, useSessions, t }: TeamDockProps) {
+export function TeamDock(props: TeamDockProps) {
+  const { useSession, useSessions, t, subscribeTeams, getTeams } = props
   const panel = useSession(snapshot => deriveTeamPanel(snapshot.chat.nodes.values()))
+  const teams = useSyncExternalStore(subscribeTeams, getTeams)
   const [open, setOpen] = useState(false)
+  const [spawnOpen, setSpawnOpen] = useState(false)
   if (panel === null) return null
   const sessions = useSessions(snapshot => snapshot)
   const columns: [label: string, rows: readonly TeamTaskChatData[]][] = [
@@ -76,6 +91,14 @@ export function TeamDock({ useSession, useSessions, t }: TeamDockProps) {
                 </div>
               )
             })}
+            <button
+              type="button"
+              className={css.dockSpawnAction}
+              data-team-spawn-button=""
+              onClick={() => { setSpawnOpen(true) }}
+            >
+              {t('spawn.add')}
+            </button>
           </div>
           <div className={css.dockSection} data-dock-section="board">
             <div className={css.dockSectionTitle}>{t('dock.board')}</div>
@@ -99,6 +122,17 @@ export function TeamDock({ useSession, useSessions, t }: TeamDockProps) {
           </div>
         </div>
       </DisclosureRow>
+      <TeamSpawnModal
+        open={spawnOpen}
+        templates={teams}
+        onClose={() => { setSpawnOpen(false) }}
+        spawn={(templateId, asName) => {
+          props.runCommand(props.sessionId, asName === ''
+            ? `/team spawn ${templateId}`
+            : `/team spawn ${templateId} as ${asName}`)
+        }}
+        t={t}
+      />
     </section>
   )
 }

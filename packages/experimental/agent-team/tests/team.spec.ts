@@ -118,6 +118,41 @@ async function waitRunning(ctx: Context, id: SessionId): Promise<Agent> {
 }
 
 describe('Team identity and provisioning', () => {
+  it('passes per-teammate persona, tool filter, and agent options through to the continuable start', async () => {
+    const { ctx, lead } = await setup([])
+    const specs: { persona?: string; toolFilter?: { deny: string[] }; agentOptions?: { model: string } }[] = []
+    vi.spyOn(ctx.subagents, 'startContinuable').mockImplementation(async (spec) => {
+      const request = spec.request as unknown as { persona?: string; toolFilter?: { deny: string[] }; agentOptions?: { model: string } }
+      specs.push({
+        ...request.persona !== undefined ? { persona: request.persona } : {},
+        ...request.toolFilter !== undefined ? { toolFilter: request.toolFilter } : {},
+        ...request.agentOptions !== undefined ? { agentOptions: request.agentOptions } : {},
+      })
+      throw new Error('stop after capture')
+    })
+    await expect(ctx.agentTeams.spawnTeammate(lead, {
+      name: 'shaped-worker',
+      description: 'shaped responsibility',
+      prompt: content('shaped initial'),
+      context: 'fresh',
+      provider: 'spawn',
+      signal: SIGNAL,
+      persona: 'You are a meticulous reviewer.',
+      toolFilter: { deny: ['bash'] },
+      agentOptions: { model: 'deepseek-chat' },
+    })).rejects.toThrow('stop after capture')
+    expect(specs).toEqual([{
+      persona: 'You are a meticulous reviewer.',
+      toolFilter: { deny: ['bash'] },
+      agentOptions: { model: 'deepseek-chat' },
+    }])
+
+    await expect(spawn(ctx, lead, 'plain-worker')).rejects.toThrow('stop after capture')
+    expect(specs[1]).not.toHaveProperty('persona')
+    expect(specs[1]).not.toHaveProperty('toolFilter')
+    expect(specs[1]).not.toHaveProperty('agentOptions')
+  })
+
   it('rejects deployment limits that are not positive safe integers', async () => {
     const fields = [
       'maxMembers',

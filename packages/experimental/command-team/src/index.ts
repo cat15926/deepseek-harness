@@ -9,18 +9,22 @@ import { TeamError } from '@deepseek-ai/dsh-experimental-agent-team'
 import type {
   TeamMemberView, TeamTaskView,
 } from '@deepseek-ai/dsh-experimental-agent-team'
+import { spawnPlanFrom, TEAM_AGENTS_NS } from '@deepseek-ai/dsh-experimental-team-agents'
+import type { TeamAgentTemplate, TeamAgentsSettings } from '@deepseek-ai/dsh-experimental-team-agents'
 
 export const name = 'experimental-command-team'
-export const inject = ['commands', 'agentTeams']
+export const inject = ['commands', 'agentTeams', 'settings']
 
-const USAGE = 'Usage: /team [status | interrupt <name> | message <name> <text>]'
+const USAGE = 'Usage: /team [status | interrupt <name> | message <name> <text> | spawn <template-id> [as <name>]]'
 
 type TeamCommand =
   | { readonly kind: 'status' }
   | { readonly kind: 'interrupt'; readonly target: string }
   | { readonly kind: 'message'; readonly target: string; readonly text: string }
+  | { readonly kind: 'spawn'; readonly templateId: string; readonly as?: string }
   | { readonly kind: 'invalid-interrupt' }
   | { readonly kind: 'invalid-message' }
+  | { readonly kind: 'invalid-spawn' }
   | { readonly kind: 'usage' }
 
 /** Parse only the grammar owned by `/team`; arbitrary other input is usage help. */
@@ -38,6 +42,16 @@ function parseTeamCommand(rawInput: string): TeamCommand {
     return { kind: 'message', target: messageMatch[1] as string, text: messageMatch[2] as string }
   }
   if (/^message(?=\s|$)/iu.test(input)) return { kind: 'invalid-message' }
+  if (control === 'spawn') return { kind: 'invalid-spawn' }
+  const spawnMatch = /^spawn\s+(\S+)(?:\s+as\s+(\S+))?$/u.exec(input)
+  if (spawnMatch !== null) {
+    return {
+      kind: 'spawn',
+      templateId: spawnMatch[1] as string,
+      ...spawnMatch[2] !== undefined ? { as: spawnMatch[2] } : {},
+    }
+  }
+  if (/^spawn(?=\s)/iu.test(input)) return { kind: 'invalid-spawn' }
   return { kind: 'usage' }
 }
 
@@ -70,10 +84,46 @@ async function executeTeamCommand(ctx: Context, invocation: CommandInvocation): 
   if (command.kind === 'invalid-message') {
     return { kind: 'error', text: `Message needs a teammate name and text.\n${USAGE}` }
   }
+  if (command.kind === 'invalid-spawn') {
+    return { kind: 'error', text: `Spawn needs a template id and optional "as <name>".\n${USAGE}` }
+  }
   if (command.kind === 'usage') {
     return { kind: 'error', text: USAGE }
   }
   try {
+    if (command.kind === 'spawn') {
+      if (membership.role !== 'lead') {
+        return { kind: 'error', text: 'Only the Team Lead may spawn a teammate.' }
+      }
+      const settings = ctx.settings.get(TEAM_AGENTS_NS) as TeamAgentsSettings | undefined
+      if (settings === undefined) {
+        return { kind: 'error', text: 'The team agent templates plugin is not active in this deployment.' }
+      }
+      const template: TeamAgentTemplate | undefined = settings.templates[command.templateId]
+      if (template === undefined) {
+        const available = Object.keys(settings.templates).sort().join(', ')
+        return {
+          kind: 'error',
+          text: `No template "${command.templateId}".${available === '' ? '' : ` Available: ${available}.`}`,
+        }
+      }
+      const plan = spawnPlanFrom(template, command.templateId, command.as)
+      const spawned = await ctx.agentTeams.spawnTeammate(invocation.agent, {
+        name: plan.name,
+        description: plan.description,
+        prompt: [...plan.prompt],
+        context: 'fresh',
+        provider: 'spawn',
+        signal: new AbortController().signal,
+        ...plan.toolFilter !== undefined ? { toolFilter: plan.toolFilter } : {},
+        ...plan.agentOptions !== undefined ? { agentOptions: plan.agentOptions } : {},
+        persona: plan.persona,
+      })
+      return {
+        kind: 'success',
+        text: `Spawned ${spawned.member.name} from template ${command.templateId} (${spawned.member.status}).`,
+      }
+    }
     if (command.kind === 'status') {
       const members = ctx.agentTeams.listMembers(invocation.agent)
       const tasks = ctx.agentTeams.listTasks(invocation.agent)

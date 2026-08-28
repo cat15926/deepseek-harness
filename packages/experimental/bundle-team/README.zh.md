@@ -22,7 +22,7 @@
 }
 ```
 
-补丁层以 host 面挂载 `agent-team`、`tool-agent-team`、`command-team` 与 `client-ui-team`，禁用 `tool-subagent-report`（Team 邮箱拥有对等投递），并默认 `team-lead` agent preset，使每个会话对团队工具名各只有一个定义。可运行的 profile 见 `examples/web-team/setup-profile.sh`，其中含 web 模块注册表解析控制台 `dsh.client` 行所需的那一个 `node_modules` 链接——`--patch` overlay 无法投递浏览器行。
+补丁层以 host 面挂载 `agent-team`、`tool-agent-team`、`command-team`、`team-agents` 与 `client-ui-team`，禁用 `tool-subagent-report`（Team 邮箱拥有对等投递），并默认 `team-lead` agent preset，使每个会话对团队工具名各只有一个定义。`team-agents` 加入预设 Agent 模板命名空间：浏览器里创作的模板物化为用户根 preset，并经 `/team spawn` 拉起为队友。可运行的 profile 见 `examples/web-team/setup-profile.sh`，其中含 web 模块注册表解析控制台 `dsh.client` 行所需的那一个 `node_modules` 链接——`--patch` overlay 无法投递浏览器行。
 
 ## Model Experience
 

@@ -19,7 +19,9 @@ Three Conversation Definitions fold the durable Team event families by stable en
 
 The keyed Chat renderers show one card per entity: a member card with phase, provider, context, and failure reason; a task card with status, owner, revision, blockers, and write scopes; a message card with sender, target, delivery mode, text, and delivery state. The member card also carries Open (navigate to the teammate Session) and Interrupt (dispatch `/team interrupt <name>` through the composed command package) actions.
 
-The `conversation.input.dock` strip aggregates every assembled node: collapsed counts of members by phase, tasks by status, and queued-undelivered mail; expanded roster with live running status joined from the session list, a per-status board summary, and the pending-mail list. It renders nothing until the first Team node exists.
+The `conversation.input.dock` strip aggregates every assembled node: collapsed counts of members by phase, tasks by status, and queued-undelivered mail; expanded roster with live running status joined from the session list, a per-status board summary, the pending-mail list, and an add-teammate action opening the template spawn modal (dispatching `/team spawn <template-id> [as <name>]`; templates arrive reactively from the `team-agents` settings scope).
+
+The `settings.section#team-templates` page authors templates over the same scope: card list with delete confirmation, and a full editor modal — name, description, persona prompt (with `{{model}}`/`{{cwd}}` hint), tool scoping chips (unrestricted / allow / deny over the catalog), bundled skill documents, model selects fed by the session-independent `llm.models` catalog, base-composition select from the preset roster, verbatim spawn prompt, and the session-use toggle. Saves write the `templates` record through the scope's revision-fenced field write; the host plugin materializes presets on every commit.
 
 ## Model Experience
 
@@ -40,4 +42,5 @@ None.
 - **No whole-team aggregate Context** — there is no `team/started`-style durable event, so per-entity Contexts are the only legal assembler decomposition; the dock derives its aggregate from the assembled Chat store instead.
 - **History-window truncation** — an update-only tail stays pending until `loadOlder()` supplies the entity's start event; entities whose start falls outside the loaded window do not render.
 - **No teammate-name join in message cards** — `team/message/*` events carry target Session ids, not names; the dock joins live rows through the session list, the inline card shows the raw id.
-- **Actions assume the command package** — the Interrupt action dispatches `/team interrupt`; compose `dsh-experimental-command-team` or the line answers "unknown command".
+- **Actions assume the command package** — the Interrupt action dispatches `/team interrupt` and the spawn modal dispatches `/team spawn`; compose `dsh-experimental-command-team` or the lines answer "unknown command".
+- **Editor option caches load once per browser session** — the model catalog and preset roster fetch at plugin apply; they do not refresh while the page stays open.

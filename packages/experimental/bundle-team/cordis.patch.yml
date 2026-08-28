@@ -15,6 +15,9 @@
     - id: command-team
       name: '@deepseek-ai/dsh-experimental-command-team'
 
+    - id: team-agents
+      name: '@deepseek-ai/dsh-experimental-team-agents'
+
     - id: client-ui-team
       name: '@deepseek-ai/dsh-experimental-client-ui-team'
 

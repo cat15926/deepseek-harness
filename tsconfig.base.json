@@ -239,6 +239,7 @@
       "@deepseek-ai/dsh-experimental-tool-agent-team": ["./packages/experimental/tool-agent-team/src"],
       "@deepseek-ai/dsh-experimental-command-team": ["./packages/experimental/command-team/src"],
       "@deepseek-ai/dsh-experimental-bundle-team": ["./packages/experimental/bundle-team/src"],
+      "@deepseek-ai/dsh-experimental-team-agents": ["./packages/experimental/team-agents/src"],
       "@deepseek-ai/dsh-experimental-client-ui-team": ["./packages/experimental/client-ui-team/src"],
       "@deepseek-ai/dsh-experimental-client-ui-team/client": ["./packages/experimental/client-ui-team/src/client"],
       "@deepseek-ai/dsh-experimental-client-ui-team/invariant": ["./packages/experimental/client-ui-team/src/invariant.ts"],

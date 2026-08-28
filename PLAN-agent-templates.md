@@ -1,5 +1,17 @@
 # DSH 预设 Agent 模板系统（Preset Agent Templates）实施方案
 
+> 状态：**已实施完成**（2026-08-28，M1-M4 全部落地）。实施细节见各包 README 与 Agent Note `2026-08-28-preset-agent-templates.md`。
+>
+> 实施产物（累计 154 项测试，全门禁绿）：
+> - `packages/experimental/team-agents` — settings 命名空间 + validate + 工具行映射 + 行定向变换器 + 物化器 + spawnPlan + boot 测试
+> - `packages/experimental/agent-team` — SpawnTeammateRequest 三可选字段透传（获准上游改动）
+> - `packages/experimental/command-team` — `/team spawn <id> [as <name>]` 语法臂
+> - `packages/experimental/client-ui-team` — settings.section 表单 + TeamSpawnModal + Dock 集成
+> - `packages/experimental/bundle-team` — 新增 team-agents 行
+> - 双语 README×4 对 + Agent Note（双语）+ experimental 包表；全部文档门禁绿
+>
+> 端到端已验证（M4 live boot）：`settings.mutate` RPC 写模板 → 命名空间注册（13 namespaces 含 team-agents）→ 用户根 preset 物化（persona 行改写 + 5 行禁用 + customSkillDirs 接线 + skills 落盘 + marker）。
+
 ## 背景与目标
 
 用户通过 **Web 表单**创作 Agent 模板（人格 persona + 技能 = toolFilter 硬能力 + 捆绑技能文档 + 可选独立模型），模板双用途：

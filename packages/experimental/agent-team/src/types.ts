@@ -1,8 +1,10 @@
 /** Public Agent Teams identities, durable records, and service request values. */
 
+import type { AgentOptions } from '@deepseek-ai/dsh-agent'
 import type { Branded } from '@deepseek-ai/dsh-brand'
 import type { ContentBlock } from '@deepseek-ai/dsh-llm'
 import type { SessionId } from '@deepseek-ai/dsh-session'
+import type { ToolRestriction } from '@deepseek-ai/dsh-tools'
 
 /** Identifies the implicit team rooted at one top-level Session. */
 export type TeamId = Branded<'TeamId'>
@@ -143,6 +145,12 @@ export interface SpawnTeammateRequest {
   readonly context: 'fresh' | 'fork'
   readonly provider: string
   readonly signal: AbortSignal
+  /** Per-teammate persona shadowing the deployment persona for this teammate alone. */
+  readonly persona?: string
+  /** Per-teammate tool restriction; intersects the Lead's own chain. */
+  readonly toolFilter?: ToolRestriction
+  /** Per-teammate model route override; each field falls back to the Lead's route. */
+  readonly agentOptions?: AgentOptions
 }
 
 /** Result after one teammate reaches a durable active or failed edge. */

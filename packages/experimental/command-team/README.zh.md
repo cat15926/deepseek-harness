@@ -15,7 +15,7 @@
 
 ## 语法
 
-`/team` 或 `/team status` 渲染带实时状态的 roster 与未删除任务看板。`/team interrupt <name>` 取消指定队友的当前轮次（仅 Lead 会话，收件箱保留）。`/team message <name> <text>` 入队一条持久的唤醒型对等消息并回报受理。其余输入回答用法行。不属于任何团队的会话会答复其非成员身份。
+`/team` 或 `/team status` 渲染带实时状态的 roster 与未删除任务看板。`/team interrupt <name>` 取消指定队友的当前轮次（仅 Lead 会话，收件箱保留）。`/team message <name> <text>` 入队一条持久的唤醒型对等消息并回报受理。`/team spawn <template-id> [as <name>]` 从预设 Agent 模板拉起队友（仅 Lead；要求 `team-agents` 插件在组合中）：人格、工具裁剪、捆绑技能与队友独立模型经 `spawnPlanFrom` 从模板记录推导。其余输入回答用法行。不属于任何团队的会话会答复其非成员身份。
 
 命令执行记录普通 `command/run`/`command/done` 会话事件并经既有命令界面渲染；浏览器插件无需配套客户端代码。
 
@@ -38,3 +38,4 @@
 - **无任务变更动词** —— 看板在此只读；任务生命周期仍归模型侧工具或未来扩展。
 - **仅 Lead 身源邮件** —— `/team message` 以 Lead 的对等消息（source `team-message`）投递，不是用户身源的 follow-up；用户身份路径是跳转到队友会话。
 - **仅文本消息** —— 语法只接受一个文本块；附件与结构化内容不在范围内。
+- **拉起仅组 fresh 队友** —— 语法固定 `context: 'fresh'` 与 `provider: 'spawn'`；fork 语境模板保持推迟。

@@ -15,7 +15,7 @@ Compose it beside the Agent Teams packages; the command appears once the `comman
 
 ## Grammar
 
-`/team` or `/team status` renders the roster with live statuses and the non-deleted task board. `/team interrupt <name>` cancels the named teammate's current turn (Lead sessions only, inbox preserved). `/team message <name> <text>` queues one durable wakeup peer message and reports acceptance. Any other input answers with the usage line. A session outside every team answers that it is not a member.
+`/team` or `/team status` renders the roster with live statuses and the non-deleted task board. `/team interrupt <name>` cancels the named teammate's current turn (Lead sessions only, inbox preserved). `/team message <name> <text>` queues one durable wakeup peer message and reports acceptance. `/team spawn <template-id> [as <name>]` starts a teammate from a preset agent template (Lead only; requires the `team-agents` plugin active): persona, tool scoping, bundled skills, and the per-teammate model derive from the template record through `spawnPlanFrom`. Any other input answers with the usage line. A session outside every team answers that it is not a member.
 
 Command executions record ordinary `command/run`/`command/done` session events and render through the existing command surface; the browser plugin needs no matching client code.
 
@@ -38,3 +38,4 @@ Peer delivery appends after the target's reusable history prefix, matching the T
 - **No task mutation verbs** — the board is read-only here; task lifecycle stays with the model-facing tools or a future extension.
 - **Lead-sourced mail only** — `/team message` delivers as the Lead's peer message (source `team-message`), not a user-sourced follow-up; the user-identity path is navigating to the teammate Session.
 - **Text-only messages** — the grammar accepts one text block; attachments and structured content are out of scope.
+- **Spawn composes fresh teammates only** — the grammar fixes `context: 'fresh'` and `provider: 'spawn'`; fork-context templates stay deferred.

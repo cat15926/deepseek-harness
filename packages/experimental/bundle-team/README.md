@@ -22,7 +22,7 @@ Stack it as the last bundle of a profile:
 }
 ```
 
-The patch layer mounts `agent-team`, `tool-agent-team`, `command-team`, and `client-ui-team` host-plane, disables `tool-subagent-report` (the Team mailbox owns peer delivery), and defaults the `team-lead` agent preset so the team tool names have exactly one definition per session. See `examples/web-team/setup-profile.sh` for a working profile, including the one `node_modules` link the web module registry resolves the console's `dsh.client` row through — a `--patch` overlay cannot deliver browser rows.
+The patch layer mounts `agent-team`, `tool-agent-team`, `command-team`, `team-agents`, and `client-ui-team` host-plane, disables `tool-subagent-report` (the Team mailbox owns peer delivery), and defaults the `team-lead` agent preset so the team tool names have exactly one definition per session. `team-agents` adds the preset-agent-template namespace: templates authored in the browser materialize into user-root presets and spawn as teammates through `/team spawn`. See `examples/web-team/setup-profile.sh` for a working profile, including the one `node_modules` link the web module registry resolves the console's `dsh.client` row through — a `--patch` overlay cannot deliver browser rows.
 
 ## Model Experience
 
